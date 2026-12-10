@@ -233,3 +233,17 @@ footer p{margin:4px 0}
 
 @media (max-width:900px){.head{grid-template-columns:1fr;gap:18px}.film .pair{gap:22px}}
 @media (max-width:640px){.scenes button{grid-template-columns:120px minmax(0,1fr);gap:12px;padding:12px 0}.scenes .what span{font-size:13.5px}.upnext{left:8px;right:8px;bottom:50px;width:auto}.upnext img{display:none}}
+
+/* the billboard title keeps its words together on any screen */
+.billboard:not(.home) .bbtext{max-width:min(1060px,92vw)}
+.billboard:not(.home) .bbtext .meta,.billboard:not(.home) .bbtext .syn{max-width:min(640px,88vw)}
+.billboard:not(.home) h1{font-size:clamp(38px,min(5.6vw,10.5vh),104px)}
+h1,h2,.art,.upnext b{text-wrap:balance}
+
+@media (max-width:640px){
+.billboard:not(.home){height:auto;min-height:640px;display:flex;flex-direction:column;justify-content:flex-end}
+.billboard:not(.home) .bbtext{position:relative;left:0;bottom:0;max-width:none;padding:86px 4vw 13vh}
+.billboard:not(.home) h1{font-size:36px}
+.billboard:not(.home) .bbtext .syn{font-size:15px;max-width:none}
+.series span{display:block;margin:4px 0 0}
+}
