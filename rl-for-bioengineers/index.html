@@ -110,10 +110,69 @@
     u.addEventListener('click', function () { v.muted = false; u.hidden = true; v.play(); });
     v.addEventListener('volumechange', function () { if (!v.muted) u.hidden = true; });
   });
+  // scenes: play the film from the one pressed, and mark the one now showing
+  all('.film').forEach(function (film) {
+    var v = film.querySelector('.screen video'), buttons = all('.scenes button', film);
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var t = parseFloat(b.getAttribute('data-t'));
+        buttons.forEach(function (x) { x.classList.toggle('now', x === b); });
+        function go() { v.currentTime = t + 0.02; }
+        v.muted = false;
+        if (v.readyState > 0) go(); else v.addEventListener('loadedmetadata', go, { once: true });
+        v.play().catch(function () {});
+        theatre.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+      });
+    });
+    v.addEventListener('timeupdate', function () {
+      var now = -1;
+      buttons.forEach(function (b, i) { if (v.currentTime >= parseFloat(b.getAttribute('data-t'))) now = i; });
+      buttons.forEach(function (b, i) { b.classList.toggle('now', i === now); });
+      if (v.duration && v.currentTime > 2) remember(film.id, v.currentTime / v.duration);
+    });
+  });
+
+  // how far each film has been watched, kept in this browser only
+  function seen() { try { return JSON.parse(localStorage.getItem('gf-seen')) || {}; } catch (e) { return {}; } }
+  function remember(key, part) {
+    var s = seen(); if (part <= (s[key] || 0)) return;
+    s[key] = Math.round(part * 1000) / 1000; try { localStorage.setItem('gf-seen', JSON.stringify(s)); } catch (e) {}
+    paint(key, s[key]);
+  }
+  function paint(key, part) {
+    all('.tile[href="#' + key + '"]').forEach(function (t) { t.classList.add('watched'); t.querySelector('.seen i').style.width = Math.min(part * 100, 100) + '%'; });
+  }
+  var kept = seen(); Object.keys(kept).forEach(function (k) { paint(k, kept[k]); });
+
+  // when a film ends, offer the next one; it starts after 8 seconds unless refused
+  var waiting = null;
+  function drop() { if (!waiting) return; clearTimeout(waiting.timer); waiting.card.remove(); waiting = null; }
+  all('.screen video').forEach(function (v) {
+    v.addEventListener('play', drop);
+    v.addEventListener('ended', function () {
+      var film = v.closest('.film');
+      if (!film.classList.contains('on')) return;
+      drop();
+      var list = all('.film', theatre), next = list[(list.indexOf(film) + 1) % list.length];
+      var title = next.querySelector('h2').textContent, pic = 'img/' + next.id + '.jpg';
+      function go() { location.hash = next.id; }
+      if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+      var card = document.createElement('div'); card.className = 'upnext';
+      card.innerHTML = '<img alt=""><p>Up next<b></b></p><div class="bar"><i></i></div>' +
+        '<button type="button" class="btn">Play now</button><button type="button" class="btn glass">Stay here</button>';
+      card.querySelector('img').src = pic; card.querySelector('b').textContent = title;
+      card.children[3].addEventListener('click', function () { drop(); go(); });
+      card.children[4].addEventListener('click', drop);
+      v.parentNode.appendChild(card);
+      waiting = { card: card, timer: setTimeout(function () { drop(); go(); }, 8000) };
+    });
+  });
+
   function route() {
     var key = location.hash.slice(1), film = key && document.getElementById(key);
     if (film && !film.classList.contains('film')) film = null;
     films.forEach(function (v) { v.pause(); });
+    drop();
     all('.film', theatre).forEach(function (f) { f.classList.toggle('on', f === film); });
     theatre.classList.toggle('open', !!film);
     document.body.classList.toggle('open', !!film);
