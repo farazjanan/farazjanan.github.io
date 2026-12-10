@@ -258,3 +258,10 @@ h1,h2,.art,.upnext b{text-wrap:balance}
 }
 
 .tagline{margin:-2px 0 10px;font-size:clamp(17px,1.65vw,25px);font-weight:600;line-height:1.35;color:#fff;max-width:min(900px,90vw)}
+/* page test, 10 December 2026: nothing covers the picture on phones, tablets or a shared link */
+.film{scroll-margin-top:70px}
+@media (orientation:portrait) and (max-width:1000px){.film{padding-top:56px}}
+.unmute{position:static;display:block;transform:none;margin:8px auto;padding:9px 18px;font-size:15px;white-space:nowrap}
+@media (max-height:540px){.film>.screen:has(.unmute:not([hidden])){width:min(100%,calc((100vh - 130px) * 16 / 9))}}
+@media (max-height:500px){.upnext img{display:none}}
+@media (hover:none){.arrow{display:none}}
