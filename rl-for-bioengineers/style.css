@@ -234,6 +234,15 @@ footer p{margin:4px 0}
 @media (max-width:900px){.head{grid-template-columns:1fr;gap:18px}.film .pair{gap:22px}}
 @media (max-width:640px){.scenes button{grid-template-columns:120px minmax(0,1fr);gap:12px;padding:12px 0}.scenes .what span{font-size:13.5px}.upnext{left:8px;right:8px;bottom:50px;width:auto}.upnext img{display:none}}
 
+/* the card beside the coursework film */
+.support{display:flex;flex-direction:column;justify-content:center;gap:8px;aspect-ratio:16/9;padding:6% 8%;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);text-decoration:none;transition:border-color .25s,background .25s}
+.support:hover{background:var(--panel2);border-color:#ff9e7a}
+.support b{font-weight:900;font-size:clamp(16px,1.45vw,25px);line-height:1.1;letter-spacing:.02em;text-transform:uppercase;color:#ff9e7a;text-wrap:balance}
+.support span{color:var(--muted);font-size:clamp(14px,1vw,17px);line-height:1.45}
+
+/* the four links of the top bar on a phone */
+@media (max-width:640px){.top{flex-wrap:wrap;gap:4px 11px;padding:14px 3vw}.logo{font-size:17px;margin:0}.top a:not(.logo){font-size:13.5px}}
+
 /* the billboard title keeps its words together on any screen */
 .billboard:not(.home) .bbtext{max-width:min(1060px,92vw)}
 .billboard:not(.home) .bbtext .meta,.billboard:not(.home) .bbtext .syn{max-width:min(640px,88vw)}
@@ -247,3 +256,5 @@ h1,h2,.art,.upnext b{text-wrap:balance}
 .billboard:not(.home) .bbtext .syn{font-size:15px;max-width:none}
 .series span{display:block;margin:4px 0 0}
 }
+
+.tagline{margin:-2px 0 10px;font-size:clamp(17px,1.65vw,25px);font-weight:600;line-height:1.35;color:#fff;max-width:min(900px,90vw)}

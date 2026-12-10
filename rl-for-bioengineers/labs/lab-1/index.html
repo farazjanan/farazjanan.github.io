@@ -1,0 +1,679 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lab 1: Update your beliefs</title><meta name="description" content="Probability, Bayes&#x27; theorem and decisions under uncertainty: the tools an agent uses to learn from experience."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%2306080f%22/%3E%3Cpath d=%22M11 8l14 8-14 8z%22 fill=%22%23ffd27a%22/%3E%3C/svg%3E"><style>
+:root{--bg:#06080f;--panel:#10172a;--line:#243050;--ink:#eef2ff;--muted:#a7b1cc;--gold:#ffd27a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:9;background:#000;padding:8px 14px}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 26px;padding:16px 4vw}
+.top .home{font-weight:900;font-size:22px;color:var(--gold);text-decoration:none;margin-right:6px}
+.top a:not(.home){font-size:15px;text-decoration:none;color:#e5e5e5}
+.top a:not(.home):hover,.top a[aria-current]{color:#fff;text-decoration:underline;text-underline-offset:5px}
+.top .who{margin-left:auto;color:var(--muted);font-size:14px}
+.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:3.5vw;align-items:center;padding:2vh 4vw 5vh;position:relative}
+.stage::before{content:"";position:absolute;inset:-80px 0 0;z-index:-1;background:radial-gradient(60% 70% at 78% 40%,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%)}
+.num{margin:0;font-weight:900;font-size:clamp(70px,9vw,150px);line-height:.85;letter-spacing:-.05em;color:var(--c)}
+h1{margin:8px 0 14px;font-size:clamp(36px,4.4vw,70px);line-height:1.04;font-weight:800;text-wrap:balance}
+.topic{margin:0;color:var(--c);font-weight:700}
+.lead{margin:0 0 24px;font-size:clamp(17px,1.35vw,21px);max-width:34em}
+.btn{display:inline-block;padding:13px 30px;border-radius:7px;background:#fff;color:#000;font-weight:700;font-size:18px;text-decoration:none}
+.btn:hover{background:#dfe3ee}
+.btn.glass{background:rgba(120,130,165,.28);color:#fff;border:0;cursor:pointer;font-family:inherit;font-size:15px;padding:9px 18px}
+.btn.glow{animation:glow 3s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 26px 4px color-mix(in srgb,var(--c) 70%,transparent)}}
+.time{margin:14px 0 0;color:var(--muted);font-size:15px}
+figure{margin:0}
+.live{background:linear-gradient(180deg,#0b1122,#080c18);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+canvas{display:block;width:100%;aspect-ratio:8/5}
+.status{margin:6px 6px 10px;min-height:3.3em;font-variant-numeric:tabular-nums;color:var(--c);font-weight:600;font-size:15px}
+.controls{display:flex;gap:10px;margin:0 6px 4px;flex-wrap:wrap}
+figcaption{margin:14px 6px 0;color:var(--muted);font-size:15px}
+section.band{padding:5vh 4vw}
+h2{margin:0 0 6px;font-size:clamp(24px,2.3vw,36px);line-height:1.2}
+.sub{margin:0 0 22px;color:var(--muted)}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;counter-reset:s}
+ol.steps li{counter-increment:s;background:var(--panel);border-radius:14px;padding:18px 20px 20px;border-top:4px solid var(--c)}
+ol.steps li::before{content:counter(s);display:block;font-weight:900;font-size:34px;line-height:1;color:var(--c);margin-bottom:8px}
+ol.steps b{display:block;font-size:19px;margin-bottom:4px}
+ol.steps span{color:var(--muted);font-size:16px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3.5vw;align-items:start}
+.eq{background:var(--panel);border-radius:14px;padding:22px 18px;overflow-x:auto}
+.eq math{font-size:clamp(17px,1.5vw,23px);margin:10px 0}
+.shot{display:block;border-radius:14px;overflow:hidden;border:1px solid var(--line);position:relative}
+.shot img{display:block;width:100%;height:auto}
+.shot span{position:absolute;right:14px;bottom:14px;background:#fff;color:#000;font-weight:700;padding:9px 18px;border-radius:7px}
+.films{display:flex;gap:14px;flex-wrap:wrap}
+.films a{display:block;width:min(300px,100%);text-decoration:none;font-weight:700}
+.films img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:6px;transition:transform .25s}
+.films a:hover img{transform:scale(1.04)}
+.next{display:flex;justify-content:space-between;gap:14px;padding:3vh 4vw 6vh;flex-wrap:wrap}
+.next a{text-decoration:none;background:var(--panel);border-radius:12px;padding:14px 22px;min-width:230px}
+.next a:hover{background:#18223f}
+.next small{display:block;color:var(--muted)}
+.next .r{margin-left:auto;text-align:right}
+footer{padding:26px 4vw 40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+footer p{margin:2px 0}
+.hero{padding:6vh 4vw 3vh;max-width:1100px}
+.hero h1{font-size:clamp(42px,6.4vw,104px)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4vw;padding:2vh 4vw 8vh}
+.card{display:flex;flex-direction:column;background:var(--panel);border-radius:18px;overflow:hidden;text-decoration:none;border:1px solid var(--line);transition:transform .25s,border-color .25s,box-shadow .25s}
+.card:hover,.card:focus-visible{transform:translateY(-6px);border-color:var(--c);box-shadow:0 18px 50px color-mix(in srgb,var(--c) 28%,transparent)}
+.card canvas{background:linear-gradient(180deg,#0b1122,#080c18)}
+.card div{padding:16px 20px 20px;border-top:3px solid var(--c)}
+.card .n{color:var(--c);font-weight:800;font-size:15px}
+.card h2{font-size:23px;margin:2px 0 4px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+@media(max-width:1000px){.stage,.two{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}.top .who{display:none}.top{gap:6px 18px}}
+@media(prefers-reduced-motion:reduce){.btn.glow{animation:none}.card,.films img{transition:none}html{scroll-behavior:auto}}
+</style></head><body style="--c:#ffd27a"><a class="skip" href="#main">Skip to the content</a><nav class="top" aria-label="Main"><a class="home" href="../../">BIOE70077</a><a href="../../grand-finale/">Grand Finale</a><a href="../../labs/" aria-current="page">Labs</a><a href="../../coursework/">Coursework</a><span class="who">Imperial College London</span></nav><main id="main"><div class="stage"><div><p class="num" aria-hidden="true">1</p><p class="topic">Lab 1. Probability and Bayes&#x27; theorem</p><h1>Update your beliefs</h1><p class="lead">Probability, Bayes&#x27; theorem and decisions under uncertainty: the tools an agent uses to learn from experience.</p><a class="btn glow" href="https://script.google.com/macros/s/AKfycbwR55ayE9TAc419Ywc6VSF7obiVG-P359CDhsp3n3wWw4C4a09dEUIewp3sHZI0--1O1A/exec" target="_blank" rel="noopener">&#9654;&nbsp; Open Lab 1</a></div><figure class="live"><p class="status" aria-live="off"></p><canvas data-sim="coin" role="img" aria-label="A learner does not know a coin&#x27;s chance of heads. After each flip, Bayes&#x27; theorem reshapes its belief. The dashed curves are earlier beliefs."></canvas><div class="controls"><button type="button" class="btn glass" data-do="play">Pause</button><button type="button" class="btn glass" data-do="fast">Faster</button><button type="button" class="btn glass" data-do="again">Start again</button></div><figcaption>A learner does not know a coin&#x27;s chance of heads. After each flip, Bayes&#x27; theorem reshapes its belief. The dashed curves are earlier beliefs. It runs live in your browser.</figcaption></figure></div><section class="band"><h2>What you do in this lab</h2><p class="sub">In each game you guess first, then work it out, then see why.</p><ol class="steps"><li><b>Faulty parts</b><span>Total probability.</span></li><li><b>Spam detective</b><span>Bayes&#x27; theorem.</span></li><li><b>Screening clinic</b><span>The base rate.</span></li><li><b>London weather</b><span>Joint, marginal and conditional probability.</span></li><li><b>The umbrella</b><span>Expected utility.</span></li><li><b>Mr Holmes&#x27; alarm</b><span>Explaining away.</span></li><li><b>Three doors</b><span>Bayes in a game show.</span></li><li><b>Learning a coin</b><span>From beliefs to exploration.</span></li></ol></section><section class="band two"><div><h2>The idea in symbols</h2><p class="sub">Bayes&#x27; theorem turns what you believed before into what you believe after the evidence.</p><div class="eq"><math display="block" aria-label="p of H given E equals p of E given H times p of H, divided by p of E"><mrow><mi>p</mi><mo>(</mo><mrow><mi>H</mi><mo>|</mo><mi>E</mi></mrow><mo>)</mo></mrow><mo>=</mo><mfrac><mrow><mrow><mi>p</mi><mo>(</mo><mrow><mi>E</mi><mo>|</mo><mi>H</mi></mrow><mo>)</mo></mrow><mrow><mi>p</mi><mo>(</mo><mi>H</mi><mo>)</mo></mrow></mrow><mrow><mi>p</mi><mo>(</mo><mi>E</mi><mo>)</mo></mrow></mfrac></math></div></div><div><h2>The lab page</h2><p class="sub">Your games, questions and downloads are here.</p><a class="shot" href="https://script.google.com/macros/s/AKfycbwR55ayE9TAc419Ywc6VSF7obiVG-P359CDhsp3n3wWw4C4a09dEUIewp3sHZI0--1O1A/exec" target="_blank" rel="noopener" aria-label="Open Lab 1"><img src="../img/lab1.jpg" alt="The first screen of Lab 1, Update your beliefs" width="1120" height="700" loading="lazy"><span aria-hidden="true">Open Lab 1</span></a></div></section><nav class="next" aria-label="Other labs"><a href="../"><small>&#8592; Back</small><b>All labs</b></a><a class="r" href="../lab-2/"><small>Lab 2 &#8594;</small><b>Value the future</b></a></nav></main><footer><p>BIOE70077 Reinforcement Learning for Bioengineers, Department of Bioengineering, Imperial College London</p><p>&copy; Dr Faraz Janan</p></footer><script>/* The live pictures of the lab pages. Each one runs the lab's own method in the browser: nothing is a recording.
+   A picture is made by SIMS.<name>(random) and has tick(), draw(g) in an 800 x 500 space, and status(). */
+(function (root) {
+  'use strict';
+  var SIMS = {};
+  var INK = '#eef2ff', MUTED = '#8e99b8', LINE = '#26314f', PANEL = '#0d1324', GOLD = '#ffd27a',
+      GREEN = '#4fd89a', RED = '#ff6b5e', CYAN = '#3fd0e0', VIOLET = '#b08cff';
+
+  function rng(seed) {
+    var s = seed >>> 0;
+    return function () {
+      s = (s + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function gauss(r) { return Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r()); }
+  function argmax(a, r) {
+    var best = [0];
+    for (var i = 1; i < a.length; i++) {
+      if (a[i] > a[best[0]]) best = [i]; else if (a[i] === a[best[0]]) best.push(i);
+    }
+    return best[Math.floor((r ? r() : 0) * best.length)];
+  }
+  function text(g, s, x, y, size, colour, align, weight) {
+    g.fillStyle = colour || INK;
+    g.font = (weight || 400) + ' ' + (size || 16) + 'px "Segoe UI",system-ui,sans-serif';
+    g.textAlign = align || 'left';
+    g.fillText(s, x, y);
+  }
+  function box(g, x, y, w, h, colour, radius) {
+    g.fillStyle = colour;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(x, y, w, h, radius || 0); else g.rect(x, y, w, h);
+    g.fill();
+  }
+  function dot(g, x, y, r, colour) { g.fillStyle = colour; g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); g.fill(); }
+  function line(g, pts, colour, width, dash) {
+    g.strokeStyle = colour; g.lineWidth = width || 2; g.setLineDash(dash || []);
+    g.beginPath();
+    pts.forEach(function (p, i) { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); });
+    g.stroke(); g.setLineDash([]);
+  }
+  function shade(v) { // value in [-1, 1] to a colour: red below zero, green above
+    var t = Math.min(Math.abs(v), 1);
+    var to = v >= 0 ? [60, 190, 130] : [220, 90, 80], from = [19, 27, 49];
+    return 'rgb(' + from.map(function (c, i) { return Math.round(c + (to[i] - c) * t); }).join(',') + ')';
+  }
+
+  /* 1. Bayes: the belief about a coin's chance of heads, a Beta distribution, after each flip. */
+  SIMS.coin = function (r) {
+    var p, h, n, wait, old, last;
+    function reset() { p = [0.2, 0.3, 0.65, 0.75, 0.85][Math.floor(r() * 5)]; h = 0; n = 0; wait = 0; old = []; last = null; }
+    function lg(x) { var s = 0; for (var i = 2; i < x; i++) s += Math.log(i); return s; }
+    function density(x, a, b) { return Math.exp(lg(a + b) - lg(a) - lg(b) + (a - 1) * Math.log(x) + (b - 1) * Math.log(1 - x)); }
+    function curve(a, b) {
+      var pts = [];
+      for (var i = 1; i < 200; i++) { var x = i / 200; pts.push([x, density(x, a, b)]); }
+      return pts;
+    }
+    reset();
+    return {
+      tick: function () {
+        if (++wait < (n < 10 ? 36 : n < 40 ? 14 : 5)) return;
+        wait = 0;
+        if (n >= 150) { reset(); return; }
+        if (n === 0 || n === 3 || n === 10 || n === 30 || n === 70) old.push({ n: n, c: curve(1 + h, 1 + n - h) });
+        last = r() < p; h += last ? 1 : 0; n++;
+      },
+      draw: function (g) {
+        var c = curve(1 + h, 1 + n - h), top = Math.max(3, Math.max.apply(null, c.map(function (q) { return q[1]; })) * 1.1);
+        function at(q) { return [60 + 680 * q[0], 420 - 330 * Math.min(q[1] / top, 1)]; }
+        line(g, [[60, 420], [740, 420]], LINE, 2);
+        [0, 0.25, 0.5, 0.75, 1].forEach(function (x) { text(g, String(x), 60 + 680 * x, 444, 15, MUTED, 'center'); });
+        text(g, 'chance of heads', 400, 478, 15, MUTED, 'center');
+        old.forEach(function (o) { line(g, o.c.map(at), 'rgba(142,153,184,.35)', 1.5, [5, 5]); });
+        var pts = c.map(at);
+        g.fillStyle = 'rgba(255,210,122,.16)'; g.beginPath(); g.moveTo(pts[0][0], 420);
+        pts.forEach(function (q) { g.lineTo(q[0], q[1]); }); g.lineTo(pts[pts.length - 1][0], 420); g.fill();
+        line(g, pts, GOLD, 3.5);
+        line(g, [[60 + 680 * p, 420], [60 + 680 * p, 80]], 'rgba(63,208,224,.8)', 2, [3, 6]);
+        text(g, 'true chance (hidden from the learner)', 60 + 680 * p, 66, 14, CYAN, p > 0.5 ? 'right' : 'left');
+        if (last !== null) { dot(g, 400, 28, 18, last ? GOLD : '#5a6488'); text(g, last ? 'H' : 'T', 400, 34, 17, '#06080f', 'center', 700); }
+      },
+      status: function () {
+        return n + (n === 1 ? ' flip, ' : ' flips, ') + h + (h === 1 ? ' head. ' : ' heads. ') + 'Mean of the belief ' + ((1 + h) / (2 + n)).toFixed(2) + '.';
+      },
+      state: function () { return { p: p, mean: (1 + h) / (2 + n), n: n }; }
+    };
+  };
+
+  /* 2. Bellman equation of a Markov reward process, solved by repeated sweeps: v(s) = R(s) + g * sum P v(s'). */
+  SIMS.values = function (r) {
+    var W = 9, H = 6, GAMMA = 0.95, walls = { '2,1': 1, '2,2': 1, '2,3': 1, '5,2': 1, '5,3': 1, '5,4': 1, '6,2': 1 };
+    var goal, pit, v, sweep, change, wait, rest;
+    function key(x, y) { return x + ',' + y; }
+    function reset() {
+      goal = [[8, 0], [8, 5], [7, 1]][Math.floor(r() * 3)];
+      pit = [[3, 4], [4, 0], [7, 3]][Math.floor(r() * 3)];
+      v = []; for (var i = 0; i < W * H; i++) v.push(0);
+      sweep = 0; change = 1; wait = 0; rest = 0;
+    }
+    function once() {
+      var nv = v.slice(), big = 0;
+      for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+        if (walls[key(x, y)]) continue;
+        var s = y * W + x, val;
+        if (x === goal[0] && y === goal[1]) val = 10;
+        else if (x === pit[0] && y === pit[1]) val = -10;
+        else {
+          var sum = 0;
+          [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (m) {
+            var a = x + m[0], b = y + m[1];
+            if (a < 0 || b < 0 || a >= W || b >= H || walls[key(a, b)]) { a = x; b = y; }
+            sum += 0.25 * v[b * W + a];
+          });
+          val = GAMMA * sum;
+        }
+        big = Math.max(big, Math.abs(val - v[s])); nv[s] = val;
+      }
+      v = nv; change = big; sweep++;
+    }
+    reset();
+    return {
+      tick: function () {
+        if (change < 0.005 && sweep > 1) { if (++rest > 200) reset(); return; }
+        if (++wait < (sweep < 12 ? 22 : 5)) return;
+        wait = 0; once();
+      },
+      draw: function (g) {
+        var s = 76, ox = (800 - W * s) / 2, oy = 22;
+        for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+          var px = ox + x * s, py = oy + y * s, val = v[y * W + x];
+          if (walls[key(x, y)]) { box(g, px + 2, py + 2, s - 4, s - 4, '#3a4468', 8); continue; }
+          box(g, px + 2, py + 2, s - 4, s - 4, shade(Math.sign(val) * Math.pow(Math.abs(val) / 10, 0.45)), 8);
+          var end = (x === goal[0] && y === goal[1]) || (x === pit[0] && y === pit[1]);
+          text(g, Math.abs(val) < 0.005 ? '0' : val.toFixed(Math.abs(val) >= 10 ? 0 : 2).replace('-', '\u2212'), px + s / 2, py + s / 2 + 6, end ? 22 : 17, INK, 'center', end ? 800 : 500);
+        }
+      },
+      status: function () { return 'Sweep ' + sweep + '. Largest change in a value ' + change.toFixed(3) + '.'; },
+      state: function () { return { v: v, sweep: sweep, change: change, goal: goal, pit: pit, W: W, gamma: GAMMA, walls: walls }; }
+    };
+  };
+
+  /* 3. The cliff edge: SARSA and Q-learning on the same 12 x 4 grid. */
+  SIMS.cliff = function (r) {
+    var W = 12, H = 4, ALPHA = 0.25, EPS = 0.1, MOVES = [[0, -1], [1, 0], [0, 1], [-1, 0]], LIMIT = 600;
+    var A, B, rest;
+    function learner(sarsa) {
+      var q = []; for (var i = 0; i < W * H; i++) q.push([0, 0, 0, 0]);
+      var L = { q: q, sarsa: sarsa, episodes: 0, x: 0, y: 3, a: null };
+      function choose(s) { return r() < EPS ? Math.floor(r() * 4) : argmax(q[s], r); }
+      L.step = function () {
+        var s = L.y * W + L.x;
+        var a = L.a === null ? choose(s) : L.a;
+        var x = Math.max(0, Math.min(W - 1, L.x + MOVES[a][0])), y = Math.max(0, Math.min(H - 1, L.y + MOVES[a][1]));
+        var reward = -1, done = false, fell = y === 3 && x > 0 && x < W - 1;
+        if (fell) { reward = -100; x = 0; y = 3; }
+        if (y === 3 && x === W - 1) done = true;
+        var s2 = y * W + x, a2 = choose(s2);
+        var next = done ? 0 : (sarsa ? q[s2][a2] : Math.max.apply(null, q[s2]));
+        q[s][a] += ALPHA * (reward + next - q[s][a]);
+        L.x = x; L.y = y; L.a = sarsa ? a2 : null;
+        if (done) { L.episodes++; L.x = 0; L.y = 3; L.a = null; }
+      };
+      L.path = function () {
+        var x = 0, y = 3, pts = [[0, 3]], seen = {};
+        for (var i = 0; i < 60; i++) {
+          var a = argmax(q[y * W + x]);
+          x = Math.max(0, Math.min(W - 1, x + MOVES[a][0])); y = Math.max(0, Math.min(H - 1, y + MOVES[a][1]));
+          if (seen[x + ',' + y] || (y === 3 && x > 0 && x < W - 1)) break;
+          seen[x + ',' + y] = 1; pts.push([x, y]);
+          if (y === 3 && x === W - 1) break;
+        }
+        return pts;
+      };
+      return L;
+    }
+    function reset() { A = learner(true); B = learner(false); rest = 0; }
+    reset();
+    function grid(g, L, oy, name, colour) {
+      var s = 54, ox = (800 - W * s) / 2;
+      text(g, name, ox, oy - 9, 17, colour, 'left', 700);
+      text(g, L.episodes + (L.episodes === 1 ? ' episode' : ' episodes'), ox + W * s, oy - 9, 15, MUTED, 'right');
+      for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+        var cliff = y === 3 && x > 0 && x < W - 1;
+        var seen = Math.min.apply(null, L.q[y * W + x]);
+        box(g, ox + x * s + 1.5, oy + y * s + 1.5, s - 3, s - 3, cliff ? '#5b1f27' : shade(Math.max(seen / 60, -0.55)), 6);
+      }
+      text(g, 'cliff', 400, oy + 3 * s + 33, 15, '#ffb0a8', 'center');
+      text(g, 'S', ox + s / 2, oy + 3 * s + 34, 17, INK, 'center', 700);
+      text(g, 'G', ox + (W - 0.5) * s, oy + 3 * s + 34, 17, GOLD, 'center', 700);
+      var path = L.path().map(function (p) { return [ox + (p[0] + 0.5) * s, oy + (p[1] + 0.5) * s]; });
+      if (L.episodes > 3 && path.length > 1) line(g, path, colour, 5);
+      dot(g, ox + (L.x + 0.5) * s, oy + (L.y + 0.5) * s, 11, INK);
+    }
+    return {
+      tick: function () {
+        if (A.episodes >= LIMIT && B.episodes >= LIMIT) { if (++rest > 300) reset(); return; }
+        [A, B].forEach(function (L) {
+          var n = L.episodes < 2 ? 4 : L.episodes < 20 ? 6 : 40;
+          if (L.episodes < LIMIT) for (var i = 0; i < n; i++) L.step();
+        });
+      },
+      draw: function (g) { grid(g, A, 28, 'SARSA', CYAN); grid(g, B, 276, 'Q-learning', GOLD); },
+      status: function () {
+        function route(L) {
+          var p = L.path(), end = p[p.length - 1];
+          return L.episodes > 3 && end[0] === W - 1 && end[1] === 3 ? (p.length - 1) + ' moves' : 'not found yet';
+        }
+        return 'Episodes: SARSA ' + A.episodes + ', Q-learning ' + B.episodes + '. Best route learnt: SARSA ' + route(A) + ', Q-learning ' + route(B) + '.';
+      },
+      state: function () { return { sarsa: A, q: B }; }
+    };
+  };
+
+  /* 4. Mountain Car with tile features and semi-gradient SARSA. */
+  SIMS.mountain = function (r) {
+    var T = 8, N = 8, ALPHA = 0.5 / T, LIMIT = 5000;
+    var w, p, v, a, steps, history, episode;
+    function tiles(pos, vel) {
+      var out = [], x = (pos + 1.2) / 1.7 * N, y = (vel + 0.07) / 0.14 * N;
+      for (var i = 0; i < T; i++) {
+        var tx = Math.floor(x + i / T), ty = Math.floor(y + ((3 * i) % T) / T);
+        out.push(i * (N + 1) * (N + 1) + ty * (N + 1) + tx);
+      }
+      return out;
+    }
+    function value(f, act) { var s = 0; for (var i = 0; i < f.length; i++) s += w[act][f[i]]; return s; }
+    function pick(f) { return argmax([value(f, 0), value(f, 1), value(f, 2)], r); }
+    function start() { p = -0.6 + 0.2 * r(); v = 0; steps = 0; a = pick(tiles(p, v)); }
+    function reset() {
+      w = [0, 1, 2].map(function () { var z = []; for (var i = 0; i < T * (N + 1) * (N + 1); i++) z.push(0); return z; });
+      history = []; episode = 1; start();
+    }
+    function step() {
+      var f = tiles(p, v);
+      var nv = Math.max(-0.07, Math.min(0.07, v + 0.001 * (a - 1) - 0.0025 * Math.cos(3 * p)));
+      var np = p + nv;
+      if (np < -1.2) { np = -1.2; nv = 0; }
+      steps++;
+      var done = np >= 0.5, a2 = 0, next = 0;
+      if (!done) { var f2 = tiles(np, nv); a2 = pick(f2); next = value(f2, a2); }
+      var delta = -1 + next - value(f, a);
+      for (var i = 0; i < f.length; i++) w[a][f[i]] += ALPHA * delta;
+      p = np; v = nv; a = a2;
+      if (done || steps >= LIMIT) { history.push(steps); episode++; start(); return true; }
+      return false;
+    }
+    reset();
+    return {
+      tick: function () {
+        if (episode > 200) reset();
+        var n = episode === 1 ? 6 : episode < 8 ? 10 : episode < 40 ? 8 : 2;
+        for (var i = 0; i < n; i++) if (step()) break;
+      },
+      draw: function (g) {
+        function X(q) { return 40 + (q + 1.2) / 1.8 * 720; }
+        function Y(q) { return 270 - 105 * Math.sin(3 * q); }
+        var pts = []; for (var q = -1.2; q <= 0.6; q += 0.02) pts.push([X(q), Y(q)]);
+        g.fillStyle = PANEL; g.beginPath(); g.moveTo(X(-1.2), 390); pts.forEach(function (c) { g.lineTo(c[0], c[1]); });
+        g.lineTo(X(0.6), 390); g.fill();
+        line(g, pts, CYAN, 4);
+        line(g, [[X(0.5), Y(0.5)], [X(0.5), Y(0.5) - 46]], INK, 3);
+        box(g, X(0.5), Y(0.5) - 46, 30, 18, GOLD, 2);
+        var slope = Math.atan2(Y(p + 0.01) - Y(p - 0.01), X(p + 0.01) - X(p - 0.01));
+        g.save(); g.translate(X(p), Y(p)); g.rotate(slope);
+        box(g, -22, -27, 44, 17, GOLD, 6); box(g, -11, -37, 22, 12, '#fff0cc', 4);
+        dot(g, -13, -8, 7, '#0b0f1c'); dot(g, 13, -8, 7, '#0b0f1c');
+        if (a !== 1) { var d = a - 1; g.fillStyle = RED; g.beginPath(); g.moveTo(d * 40, -18); g.lineTo(d * 28, -27); g.lineTo(d * 28, -9); g.fill(); }
+        g.restore();
+        text(g, 'Steps taken by each episode (lower is better)', 40, 412, 14, MUTED);
+        if (history.length) {
+          var top = Math.max.apply(null, history), wBar = 720 / Math.max(60, history.length);
+          history.forEach(function (s, i) { var hh = 70 * s / top; box(g, 40 + i * wBar, 490 - hh, Math.max(wBar - 1, 1), hh, GOLD); });
+        }
+      },
+      status: function () {
+        return 'Episode ' + episode + ', step ' + steps + (history.length ? '. Last episode: ' + history[history.length - 1] + ' steps.' : '. The car has not reached the flag yet.');
+      },
+      state: function () { return { history: history, episode: episode }; }
+    };
+  };
+
+  /* 5. CartPole: saved copies of one DQN from different points in its training (cartpole.js). */
+  SIMS.pole = function (r, data) {
+    var stages = data.stages, k = 0, s, steps, wait, push;
+    function forward(net, x) {
+      for (var l = 0; l < net.length; l++) {
+        var W = net[l].w, b = net[l].b, y = [];
+        for (var i = 0; i < W.length; i++) {
+          var z = b[i];
+          for (var j = 0; j < x.length; j++) z += W[i][j] * x[j];
+          y.push(l < net.length - 1 ? Math.max(0, z) : z);
+        }
+        x = y;
+      }
+      return x;
+    }
+    function start() { s = [0, 0, 0, 0].map(function () { return -0.05 + 0.1 * r(); }); steps = 0; wait = 0; push = 0; }
+    start();
+    return {
+      tick: function () {
+        if (wait) { if (++wait > 70) { k = (k + 1) % stages.length; start(); } return; }
+        var q = forward(stages[k].net, s), a = q[1] > q[0] ? 1 : 0;
+        push = a ? 1 : -1;
+        var force = 10 * push, th = s[2], om = s[3], cos = Math.cos(th), sin = Math.sin(th);
+        var temp = (force + 0.05 * om * om * sin) / 1.1;
+        var thacc = (9.8 * sin - cos * temp) / (0.5 * (4 / 3 - 0.1 * cos * cos / 1.1));
+        var xacc = temp - 0.05 * thacc * cos / 1.1;
+        s = [s[0] + 0.02 * s[1], s[1] + 0.02 * xacc, th + 0.02 * om, om + 0.02 * thacc];
+        steps++;
+        if (Math.abs(s[0]) > 2.4 || Math.abs(s[2]) > 12 * Math.PI / 180 || steps >= 500) wait = 1;
+      },
+      draw: function (g) {
+        var X = 400 + s[0] / 2.4 * 330, Y = 380;
+        line(g, [[70, Y + 26], [730, Y + 26]], LINE, 3);
+        [70, 730].forEach(function (x) { line(g, [[x, Y + 8], [x, Y + 44]], RED, 3); });
+        box(g, X - 48, Y - 18, 96, 36, CYAN, 8); dot(g, X - 28, Y + 20, 9, INK); dot(g, X + 28, Y + 20, 9, INK);
+        line(g, [[X, Y - 14], [X + 230 * Math.sin(s[2]), Y - 14 - 230 * Math.cos(s[2])]], GOLD, 12);
+        dot(g, X, Y - 14, 7, INK);
+        if (!wait) { g.fillStyle = RED; g.beginPath(); g.moveTo(X + push * 80, Y); g.lineTo(X + push * 58, Y - 12); g.lineTo(X + push * 58, Y + 12); g.fill(); }
+        stages.forEach(function (st, i) {
+          var x = 40 + i * (720 / stages.length), w = 720 / stages.length - 10;
+          box(g, x, 18, w, 56, i === k ? '#1d2a4d' : PANEL, 10);
+          text(g, st.episodes + (st.episodes === 1 ? ' episode' : ' episodes'), x + w / 2, 42, 15, i === k ? INK : MUTED, 'center', 700);
+          text(g, 'mean ' + st.mean + ' steps', x + w / 2, 63, 14, i === k ? GOLD : MUTED, 'center');
+        });
+        text(g, steps + ' steps', 400, 478, 26, wait ? (steps >= 500 ? GREEN : RED) : INK, 'center', 800);
+      },
+      status: function () {
+        return 'The network after ' + stages[k].episodes + ' training episodes. Over ' + data.tests + ' test episodes it keeps the pole up for ' + stages[k].mean + ' steps on average (500 is the most).';
+      },
+      state: function () { return { k: k, steps: steps, done: !!wait }; }
+    };
+  };
+
+  /* 6. REINFORCE with a normal (bell curve) policy over a dose. A teaching model, not dosing guidance. */
+  SIMS.dose = function (r) {
+    var c, mu, logs, b, n, dots, wait, rest;
+    function reset() { c = 6 + 2 * r(); mu = 2.5; logs = Math.log(1.6); b = 0; n = 0; dots = []; wait = 0; rest = 0; }
+    function reward(a) { return Math.exp(-(a - c) * (a - c) / (2 * 1.5 * 1.5)); }
+    function learn() {
+      var sig = Math.exp(logs), a = mu + sig * gauss(r), got = reward(a), adv = got - b;
+      mu += 0.12 * adv * (a - mu) / (sig * sig);
+      logs += 0.02 * adv * ((a - mu) * (a - mu) / (sig * sig) - 1);
+      logs = Math.max(Math.log(0.35), Math.min(Math.log(1.8), logs));
+      b += 0.05 * (got - b);
+      dots.push({ a: a, r: got }); if (dots.length > 60) dots.shift();
+      n++;
+    }
+    reset();
+    return {
+      tick: function () {
+        if (n >= 1200) { if (++rest > 240) reset(); return; }
+        if (n < 25) { if (++wait < 14) return; wait = 0; learn(); } else { learn(); if (n > 150) learn(); }
+      },
+      draw: function (g) {
+        function X(a) { return 40 + a / 10 * 720; }
+        var sig = Math.exp(logs);
+        box(g, X(c - 0.8), 70, X(c + 0.8) - X(c - 0.8), 310, 'rgba(79,216,154,.14)', 8);
+        text(g, 'best doses (hidden from the learner)', X(c), 58, 14, GREEN, 'center');
+        var rw = []; for (var a = 0; a <= 10; a += 0.1) rw.push([X(a), 380 - 250 * reward(a)]);
+        line(g, rw, 'rgba(79,216,154,.65)', 2, [5, 6]);
+        var pts = []; for (a = 0; a <= 10; a += 0.05) pts.push([X(a), 380 - 105 / sig * Math.exp(-(a - mu) * (a - mu) / (2 * sig * sig))]);
+        line(g, pts, GOLD, 4);
+        line(g, [[40, 380], [760, 380]], LINE, 2);
+        for (var i = 0; i <= 10; i += 2) text(g, String(i), X(i), 404, 15, MUTED, 'center');
+        text(g, 'dose (units)', 400, 428, 15, MUTED, 'center');
+        dots.forEach(function (d, j) {
+          if (d.a < 0 || d.a > 10) return;
+          g.globalAlpha = 0.25 + 0.75 * j / dots.length;
+          dot(g, X(d.a), 450 + (j % 4) * 9, 5, d.r > 0.6 ? GREEN : d.r > 0.2 ? GOLD : RED);
+          g.globalAlpha = 1;
+        });
+      },
+      status: function () {
+        return n + ' doses given. The policy now has mean ' + mu.toFixed(1) + ' units and spread ' + Math.exp(logs).toFixed(1) + '. Mean reward lately ' + b.toFixed(2) + '.';
+      },
+      state: function () { return { c: c, mu: mu, sig: Math.exp(logs), n: n, b: b }; }
+    };
+  };
+
+  /* 7. Actor-critic: the critic's values colour the map, the actor's probabilities are the arrows. */
+  SIMS.critic = function (r) {
+    var W = 8, H = 5, GAMMA = 0.97, walls = { '2,1': 1, '2,2': 1, '5,2': 1, '5,3': 1 }, bad = { '2,4': 1, '3,4': 1, '4,4': 1, '5,0': 1 };
+    var MOVES = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+    var V, th, x, y, episodes, steps, recent, rest;
+    function reset() {
+      V = []; th = []; for (var i = 0; i < W * H; i++) { V.push(0); th.push([0, 0, 0, 0]); }
+      x = 0; y = 4; episodes = 0; steps = 0; recent = []; rest = 0;
+    }
+    function probs(s) {
+      var m = Math.max.apply(null, th[s]), e = th[s].map(function (t) { return Math.exp(t - m); });
+      var z = e[0] + e[1] + e[2] + e[3];
+      return e.map(function (q) { return q / z; });
+    }
+    function step() {
+      var s = y * W + x, pi = probs(s), u = r(), a = 0, acc = pi[0];
+      while (u > acc && a < 3) acc += pi[++a];
+      var nx = x + MOVES[a][0], ny = y + MOVES[a][1];
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H || walls[nx + ',' + ny]) { nx = x; ny = y; }
+      var goal = nx === 7 && ny === 4, pit = !!bad[nx + ',' + ny];
+      var reward = goal ? 1 : pit ? -1 : -0.02, done = goal || pit;
+      steps++;
+      var delta = reward + (done ? 0 : GAMMA * V[ny * W + nx]) - V[s];
+      V[s] += 0.15 * delta;
+      for (var i = 0; i < 4; i++) th[s][i] += 0.3 * delta * ((i === a ? 1 : 0) - pi[i]);
+      x = nx; y = ny;
+      if (done || steps >= 200) { recent.push(goal ? 1 : 0); if (recent.length > 50) recent.shift(); episodes++; x = 0; y = 4; steps = 0; }
+    }
+    reset();
+    function share() { return recent.length ? Math.round(100 * recent.reduce(function (a, b) { return a + b; }, 0) / recent.length) : 0; }
+    return {
+      tick: function () {
+        if (episodes >= 1500) { if (++rest > 300) reset(); return; }
+        var n = episodes < 4 ? 1 : episodes < 30 ? 6 : 40;
+        for (var i = 0; i < n; i++) step();
+      },
+      draw: function (g) {
+        var s = 90, ox = (800 - W * s) / 2, oy = 25;
+        for (var cy = 0; cy < H; cy++) for (var cx = 0; cx < W; cx++) {
+          var px = ox + cx * s, py = oy + cy * s, k = cx + ',' + cy, id = cy * W + cx;
+          if (walls[k]) { box(g, px + 2, py + 2, s - 4, s - 4, '#3a4468', 9); continue; }
+          if (bad[k]) { box(g, px + 2, py + 2, s - 4, s - 4, '#5b1f27', 9); text(g, '−1', px + s / 2, py + s / 2 + 7, 22, '#ffb0a8', 'center', 800); continue; }
+          if (cx === 7 && cy === 4) { box(g, px + 2, py + 2, s - 4, s - 4, '#8a6a22', 9); text(g, '+1', px + s / 2, py + s / 2 + 7, 22, GOLD, 'center', 800); continue; }
+          box(g, px + 2, py + 2, s - 4, s - 4, shade(V[id]), 9);
+          var pi = probs(id);
+          MOVES.forEach(function (m, i) {
+            var len = 36 * pi[i];
+            if (len < 4) return;
+            var ex = px + s / 2 + m[0] * len, ey = py + s / 2 + m[1] * len;
+            line(g, [[px + s / 2, py + s / 2], [ex, ey]], 'rgba(238,242,255,.85)', 2.5);
+            dot(g, ex, ey, 3.5, INK);
+          });
+        }
+        dot(g, ox + (x + 0.5) * s, oy + (y + 0.5) * s, 15, CYAN);
+      },
+      status: function () { return episodes + ' episodes. The goal was reached in ' + share() + '% of the last ' + recent.length + '.'; },
+      state: function () { return { share: share(), episodes: episodes }; }
+    };
+  };
+
+  /* 8. The idea of DDPG with one action: a critic learns the value of actions from those tried,
+        and the actor moves its action up the slope of the critic. */
+  SIMS.climb = function (r) {
+    var K = 24, w, mu, memory, n, rest, wait;
+    function truth(a) { return Math.exp(-(a - 7) * (a - 7) / 2) + 0.45 * Math.exp(-(a - 2) * (a - 2) / 1.3); }
+    function phi(a) { var f = []; for (var i = 0; i < K; i++) { var d = (a - 10 * i / (K - 1)) / 0.6; f.push(Math.exp(-d * d / 2)); } return f; }
+    function Q(a) { var f = phi(a), s = 0; for (var i = 0; i < K; i++) s += w[i] * f[i]; return s; }
+    function reset() { w = []; for (var i = 0; i < K; i++) w.push(0); mu = 4.6; memory = []; n = 0; rest = 0; wait = 0; }
+    function step() {
+      var a = Math.max(0, Math.min(10, mu + 1.3 * gauss(r)));
+      memory.push({ a: a, y: truth(a) + 0.12 * gauss(r) }); if (memory.length > 400) memory.shift();
+      n++;
+      for (var j = 0; j < 16; j++) {
+        var m = memory[Math.floor(r() * memory.length)], f = phi(m.a), err = m.y - Q(m.a);
+        for (var i = 0; i < K; i++) w[i] += 0.04 * err * f[i];
+      }
+      if (n > 20) mu = Math.max(0, Math.min(10, mu + 0.12 * (Q(mu + 0.05) - Q(mu - 0.05)) / 0.1));
+    }
+    reset();
+    return {
+      tick: function () {
+        if (n >= 700) { if (++rest > 260) reset(); return; }
+        if (n < 40) { if (++wait < 6) return; wait = 0; step(); } else step();
+      },
+      draw: function (g) {
+        function X(a) { return 40 + a / 10 * 720; }
+        function Y(v) { return 400 - 260 * v; }
+        line(g, [[40, 400], [760, 400]], LINE, 2);
+        for (var i = 0; i <= 10; i += 2) text(g, String(i), X(i), 424, 15, MUTED, 'center');
+        text(g, 'action', 400, 452, 15, MUTED, 'center');
+        var t = [], q = [];
+        for (var a = 0; a <= 10.001; a += 0.05) { t.push([X(a), Y(truth(a))]); q.push([X(a), Y(Math.max(-0.25, Math.min(1.35, Q(a))))]); }
+        line(g, t, 'rgba(142,153,184,.55)', 2, [5, 6]);
+        line(g, q, CYAN, 3.5);
+        memory.slice(-90).forEach(function (m) { dot(g, X(m.a), Y(m.y), 3.5, 'rgba(238,242,255,.45)'); });
+        line(g, [[X(mu), 400], [X(mu), Y(Q(mu))]], 'rgba(255,210,122,.55)', 2);
+        dot(g, X(mu), Y(Q(mu)), 13, GOLD);
+        text(g, 'actor', X(mu), Y(Q(mu)) - 22, 16, GOLD, 'center', 700);
+        box(g, 52, 30, 22, 4, CYAN); text(g, 'critic: learnt value of each action', 82, 37, 14, INK);
+        line(g, [[52, 54], [74, 54]], MUTED, 2, [5, 4]); text(g, 'true value (hidden)', 82, 59, 14, MUTED);
+      },
+      status: function () { return n + ' actions tried. The actor now chooses ' + mu.toFixed(1) + '. The best action is 7.0.'; },
+      state: function () { return { mu: mu, n: n }; }
+    };
+  };
+
+  /* 9. Planning with a model: try many short futures, take the first action of a good one, repeat. */
+  SIMS.plan = function (r) {
+    var H = 22, M = 140, OB = [[250, 150, 55], [400, 330, 70], [560, 170, 52], [190, 370, 38], [650, 380, 40]];
+    var x, y, vx, vy, goal, reached, bumps, mean, fan, best;
+    function place() {
+      var g, ok = false;
+      while (!ok) {
+        g = [60 + 680 * r(), 60 + 380 * r()];
+        ok = OB.every(function (o) { return Math.hypot(g[0] - o[0], g[1] - o[1]) > o[2] + 30; }) && Math.hypot(g[0] - x, g[1] - y) > 260;
+      }
+      return g;
+    }
+    function reset() { x = 60; y = 250; vx = 0; vy = 0; reached = 0; bumps = 0; mean = []; for (var i = 0; i < H; i++) mean.push([0, 0]); fan = []; goal = place(); }
+    function move(s, a) {
+      var nvx = 0.92 * s[2] + a[0], nvy = 0.92 * s[3] + a[1], v = Math.hypot(nvx, nvy);
+      if (v > 5) { nvx *= 5 / v; nvy *= 5 / v; }
+      return [s[0] + nvx, s[1] + nvy, nvx, nvy];
+    }
+    function cost(s) {
+      var c = Math.hypot(s[0] - goal[0], s[1] - goal[1]);
+      for (var i = 0; i < OB.length; i++) if (Math.hypot(s[0] - OB[i][0], s[1] - OB[i][1]) < OB[i][2] + 12) c += 4000;
+      if (s[0] < 12 || s[0] > 788 || s[1] < 12 || s[1] > 488) c += 4000;
+      return c;
+    }
+    function planStep() {
+      var tries = [];
+      for (var m = 0; m < M; m++) {
+        var s = [x, y, vx, vy], acts = [], path = [[x, y]], total = 0, nx = 0, ny = 0;
+        for (var i = 0; i < H; i++) {
+          nx = 0.7 * nx + 0.45 * gauss(r); ny = 0.7 * ny + 0.45 * gauss(r);
+          var a = [Math.max(-0.7, Math.min(0.7, mean[i][0] + nx * (m ? 0.6 : 0))), Math.max(-0.7, Math.min(0.7, mean[i][1] + ny * (m ? 0.6 : 0)))];
+          s = move(s, a); acts.push(a); path.push([s[0], s[1]]); total += cost(s);
+        }
+        tries.push({ acts: acts, path: path, total: total });
+      }
+      tries.sort(function (p, q) { return p.total - q.total; });
+      var elite = tries.slice(0, 10);
+      mean = elite[0].acts.map(function (_, i) {
+        return [0, 1].map(function (k) { return elite.reduce(function (z, e) { return z + e.acts[i][k]; }, 0) / elite.length; });
+      });
+      fan = tries.filter(function (_, i) { return i % 4 === 0; }); best = elite[0].path;
+      var next = move([x, y, vx, vy], elite[0].acts[0]);
+      x = next[0]; y = next[1]; vx = next[2]; vy = next[3];
+      mean.shift(); mean.push([0, 0]);
+      if (cost(next) >= 4000) bumps++;
+      if (Math.hypot(x - goal[0], y - goal[1]) < 22) { reached++; goal = place(); }
+    }
+    reset();
+    return {
+      tick: planStep,
+      draw: function (g) {
+        OB.forEach(function (o) { dot(g, o[0], o[1], o[2], '#2b3558'); dot(g, o[0], o[1], o[2] - 7, '#1d2542'); });
+        fan.forEach(function (f) { line(g, f.path, f.total > 4000 * 1 && f.total >= 4000 ? 'rgba(255,107,94,.16)' : 'rgba(63,208,224,.24)', 1.5); });
+        if (best) line(g, best, GOLD, 4);
+        dot(g, goal[0], goal[1], 20, 'rgba(79,216,154,.25)'); dot(g, goal[0], goal[1], 9, GREEN);
+        dot(g, x, y, 13, INK); dot(g, x + vx * 1.6, y + vy * 1.6, 5, '#06080f');
+      },
+      status: function () { return 'Before each move the agent tries ' + M + ' futures of ' + H + ' moves in its model. Targets reached: ' + reached + '.'; },
+      state: function () { return { reached: reached, bumps: bumps }; }
+    };
+  };
+
+  root.SIMS = SIMS;
+  root.simRandom = rng;
+  if (typeof module !== 'undefined') module.exports = { SIMS: SIMS, rng: rng };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+(function () {
+  // an equation wider than its box is set smaller until it fits
+  function fitEquations() {
+    [].slice.call(document.querySelectorAll('.eq math')).forEach(function (m) {
+      m.style.fontSize = '';
+      var room = m.parentElement.clientWidth - 36, k;
+      var width = 0; for (k = 0; k < m.children.length; k++) width += m.children[k].getBoundingClientRect().width;
+      if (width > room) m.style.fontSize = (parseFloat(getComputedStyle(m).fontSize) * room / width * 0.96) + 'px';
+    });
+  }
+  window.addEventListener('resize', fitEquations);
+  window.addEventListener('load', fitEquations);
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  [].slice.call(document.querySelectorAll('canvas[data-sim]')).forEach(function (c, i) {
+    var name = c.getAttribute('data-sim'), small = c.hasAttribute('data-small'), seed = small ? 7 + i : 3;
+    var g = c.getContext('2d'), sim, running = !still, speed = 1, seen = false, odd = 0, shown = '';
+    var box = c.closest('figure'), status = box && box.querySelector('.status');
+    function make() { sim = SIMS[name](simRandom(seed), window.POLE); }
+    function fit() {
+      var w = c.clientWidth, d = Math.min(window.devicePixelRatio || 1, 2);
+      if (!w) return;
+      c.width = Math.round(w * d); c.height = Math.round(w * d * 5 / 8);
+      paint();
+    }
+    function paint() {
+      g.setTransform(c.width / 800, 0, 0, c.width / 800, 0, 0);
+      g.clearRect(0, 0, 800, 500);
+      sim.draw(g);
+      if (status) { var s = sim.status(); if (s !== shown) { status.textContent = s; shown = s; } }
+    }
+    function frame() {
+      if (!seen || !running) return;
+      odd++;
+      if (!small || odd % 2) { for (var k = 0; k < speed; k++) sim.tick(); paint(); }
+      requestAnimationFrame(frame);
+    }
+    make();
+    if (still) for (var k = 0; k < 600; k++) sim.tick();
+    new ResizeObserver(fit).observe(c);
+    new IntersectionObserver(function (e) {
+      var was = seen; seen = e[0].isIntersecting;
+      if (seen && !was) requestAnimationFrame(frame);
+    }).observe(c);
+    if (!box) return;
+    var play = box.querySelector('[data-do=play]'), fast = box.querySelector('[data-do=fast]'), again = box.querySelector('[data-do=again]');
+    function label() { play.textContent = running ? 'Pause' : 'Play'; }
+    play.addEventListener('click', function () { running = !running; label(); if (running) requestAnimationFrame(frame); });
+    fast.addEventListener('click', function () { speed = speed === 1 ? 4 : 1; fast.textContent = speed === 1 ? 'Faster' : 'Normal speed'; });
+    again.addEventListener('click', function () { seed++; make(); paint(); });
+    label();
+  });
+})();
+</script></body></html>
