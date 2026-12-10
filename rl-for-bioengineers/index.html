@@ -1,16 +1,56 @@
-<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BIOE70077 Reinforcement Learning for Bioengineers</title><meta name="description" content="Module page, Imperial College London."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%2306080f%22/%3E%3Cpath d=%22M11 8l14 8-14 8z%22 fill=%22%23ffd27a%22/%3E%3C/svg%3E"><link rel="stylesheet" href="style.css"></head><body><div id="page"><header class="hero home"><video class="reel" autoplay muted loop playsinline preload="auto" poster="grand-finale/img/heist.jpg" aria-hidden="true"><source src="grand-finale/media/reel.mp4" type="video/mp4"></video><div class="veil"></div><div class="bar top"></div><div class="bar bottom"></div><div class="herotext"><p class="kicker">Imperial College London, BIOE70077</p><h1>Reinforcement Learning for Bioengineers</h1><p class="lead">How an agent learns to act from rewards, and how that applies to problems in bioengineering.</p></div></header><main><a class="feature reveal" href="grand-finale/"><img src="grand-finale/img/heist.jpg" alt=""><div><p class="kicker">Week 9</p><h2>Grand Finale</h2><p>Films of agents that learn from rewards: a race, a heist, a hand moved by muscles, drug dosing and more.</p><span class="btn">Open the Grand Finale</span></div></a></main><footer><p>BIOE70077 Reinforcement Learning for Bioengineers, Department of Bioengineering, Imperial College London</p><p>&copy; Dr Faraz Janan</p></footer></div><script>(function () {
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BIOE70077 Reinforcement Learning for Bioengineers</title><meta name="description" content="Module page, Imperial College London."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%2306080f%22/%3E%3Cpath d=%22M11 8l14 8-14 8z%22 fill=%22%23ffd27a%22/%3E%3C/svg%3E"><link rel="stylesheet" href="style.css"></head><body><div id="page"><header class="billboard home"><video class="bb on solo" autoplay muted loop playsinline poster="grand-finale/img/heist.jpg" aria-hidden="true" src="grand-finale/media/heist_clip.mp4"></video><div class="shade"></div><div class="bbtext"><p class="series">Imperial College London <span>BIOE70077</span></p><h1>Reinforcement Learning for Bioengineers</h1><p class="syn">How an agent learns to act from rewards, and how that applies to problems in bioengineering.</p></div></header><main><a class="feature" href="grand-finale/"><img src="grand-finale/img/race.jpg" alt=""><div><p class="series">Week 9</p><h2>Grand Finale</h2><p>Films of agents that learn from rewards: a race, a heist, a hand moved by muscles, drug dosing and more.</p><span class="btn">Open the Grand Finale</span></div></a></main><footer><p>BIOE70077 Reinforcement Learning for Bioengineers, Department of Bioengineering, Imperial College London</p><p>&copy; Dr Faraz Janan</p></footer></div><script>(function () {
   var root = document.documentElement;
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function all(s, el) { return [].slice.call((el || document).querySelectorAll(s)); }
   root.classList.add('js');
 
-  var reel = document.querySelector('.reel');
-  if (reel && calm) { reel.removeAttribute('autoplay'); reel.pause(); }
+  // billboard: one featured film after another, from clean footage
+  var billboard = (function () {
+    var data = document.getElementById('billboard');
+    if (!data) { var solo = document.querySelector('.bb.solo'); if (solo && calm) { solo.removeAttribute('autoplay'); solo.pause(); }
+      return { pause: function () { if (solo) solo.pause(); }, resume: function () { if (solo && !calm) solo.play().catch(function () {}); } }; }
+    var films = JSON.parse(data.textContent), layers = all('.bb'), front = 0, at = 0, held = false;
+    var text = document.querySelector('.bbtext'), dots = document.querySelector('.dots');
+    films.forEach(function (f, i) {
+      var d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', 'Feature ' + f.title); d.appendChild(document.createElement('i'));
+      d.addEventListener('click', function () { go(i); }); dots.appendChild(d);
+    });
+    function words(f) {
+      document.getElementById('bbtitle').textContent = f.title;
+      document.getElementById('bbmeta').textContent = f.meta;
+      document.getElementById('bbsyn').textContent = f.hook;
+      document.getElementById('bbplay').href = '#' + f.key;
+      document.getElementById('bbinfo').href = '#' + f.key;
+      text.classList.remove('change'); void text.offsetWidth; text.classList.add('change');
+      all('button', dots).forEach(function (d, i) { d.classList.toggle('on', i === at); d.firstChild.style.width = '0'; });
+    }
+    function go(i) {
+      at = (i + films.length) % films.length; var f = films[at], next = layers[1 - front];
+      next.poster = 'img/' + f.key + '.jpg';
+      if (!calm) { next.src = 'media/' + f.key + '_clip.mp4'; if (!held) next.play().catch(function () {}); }
+      next.classList.add('on'); layers[front].classList.remove('on'); var old = layers[front]; front = 1 - front;
+      setTimeout(function () { if (old !== layers[front]) old.pause(); }, 1100);
+      words(f);
+    }
+    layers.forEach(function (v, n) {
+      v.addEventListener('ended', function () { if (n === front) go(at + 1); });
+      v.addEventListener('timeupdate', function () { if (n === front && v.duration && dots.children[at]) dots.children[at].firstChild.style.width = (v.currentTime / v.duration * 100) + '%'; });
+    });
+    go(0);
+    return { pause: function () { held = true; layers[front].pause(); },
+             resume: function () { held = false; if (!calm) layers[front].play().catch(function () {}); } };
+  })();
+  var nav = document.querySelector('.top');
+  window.addEventListener('scroll', function () {
+    if (nav) nav.classList.toggle('solid', window.scrollY > 40);
+    if (document.body.classList.contains('open')) return;
+    if (window.scrollY > window.innerHeight * 0.9) billboard.pause(); else billboard.resume();
+  }, { passive: true });
 
   // the strip drifts along like a streaming site; it waits while the pointer or the keyboard is on it
   all('.carousel').forEach(function (c) {
-    var strip = c.querySelector('.strip'), first = all('.tile', strip);
-    first.forEach(function (t) { var d = t.cloneNode(true); d.setAttribute('aria-hidden', 'true'); d.tabIndex = -1; strip.appendChild(d); });
+    var strip = c.querySelector('.strip'), first = [].slice.call(strip.children);
+    first.forEach(function (t) { var d = t.cloneNode(true); d.setAttribute('aria-hidden', 'true'); d.querySelector('a').tabIndex = -1; strip.appendChild(d); });
     var pos = 0, held = false, until = 0, before = null;
     function loop() { return strip.children[first.length].offsetLeft - strip.children[0].offsetLeft; }
     function step(now) {
@@ -35,39 +75,14 @@
     c.querySelector('.next').addEventListener('click', function () { slide(1); });
   });
 
-  // posters glide in as they are reached
-  if ('IntersectionObserver' in window) {
-    var show = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); show.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -6% 0px' });
-    all('.reveal').forEach(function (n) { show.observe(n); });
-  } else all('.reveal').forEach(function (n) { n.classList.add('in'); });
-
   // posters play a few seconds of their film and lean towards the pointer
   all('.tile').forEach(function (t) {
     var v = t.querySelector('video');
     function on() { if (calm) return; var p = v.play(); if (p) p.then(function () { t.classList.add('playing'); }).catch(function () {}); }
-    function off() { t.classList.remove('playing'); v.pause(); t.style.removeProperty('--rx'); t.style.removeProperty('--ry'); }
+    function off() { t.classList.remove('playing'); v.pause(); }
     t.addEventListener('pointerenter', on); t.addEventListener('focus', on);
     t.addEventListener('pointerleave', off); t.addEventListener('blur', off); t.addEventListener('click', off);
-    t.addEventListener('pointermove', function (e) {
-      if (calm) return; var r = t.getBoundingClientRect();
-      t.style.setProperty('--ry', ((e.clientX - r.left) / r.width - 0.5) * 8 + 'deg');
-      t.style.setProperty('--rx', (0.5 - (e.clientY - r.top) / r.height) * 8 + 'deg');
-    });
   });
-
-  // depth in the header while scrolling
-  var hero = document.querySelector('.herotext'), waiting = false;
-  window.addEventListener('scroll', function () {
-    if (waiting) return; waiting = true;
-    requestAnimationFrame(function () {
-      waiting = false; var y = window.scrollY, h = window.innerHeight;
-      if (calm || !reel) return;
-      if (y < h) { reel.style.setProperty('--par', y * 0.28 + 'px'); hero.style.setProperty('--fade', Math.max(0, 1 - y / (h * 0.8))); if (reel.paused) reel.play().catch(function () {}); }
-      else if (!reel.paused) reel.pause();
-    });
-  }, { passive: true });
 
   // one film plays at a time
   var films = all('.screen video');
@@ -79,7 +94,23 @@
   var theatre = document.getElementById('theatre');
   if (!theatre) return;
   var page = document.getElementById('page'), last = null;
-  function route(fromClick) {
+  var details = false;
+  document.addEventListener('click', function (e) { if (e.target.closest('#bbinfo')) details = true; });
+  function start(film) {
+    var v = film.querySelector('.screen video'), u = film.querySelector('.screen .unmute');
+    v.muted = false;
+    var p = v.play();
+    if (p) p.catch(function () {
+      v.muted = true;
+      v.play().then(function () { if (!/silent/i.test(v.getAttribute('aria-label'))) u.hidden = false; }).catch(function () {});
+    });
+  }
+  all('.screen').forEach(function (s) {
+    var v = s.querySelector('video'), u = s.querySelector('.unmute');
+    u.addEventListener('click', function () { v.muted = false; u.hidden = true; v.play(); });
+    v.addEventListener('volumechange', function () { if (!v.muted) u.hidden = true; });
+  });
+  function route() {
     var key = location.hash.slice(1), film = key && document.getElementById(key);
     if (film && !film.classList.contains('film')) film = null;
     films.forEach(function (v) { v.pause(); });
@@ -88,20 +119,20 @@
     document.body.classList.toggle('open', !!film);
     page.inert = !!film;
     if (film) {
-      theatre.scrollTop = 0; last = key; if (reel) reel.pause();
+      theatre.scrollTop = 0; last = key; billboard.pause();
       document.getElementById('close').focus({ preventScroll: true });
       fit();
-      if (fromClick) { var v = film.querySelector('.screen video'), p = v.play(); if (p) p.catch(function () {}); }
+      if (details) { details = false; theatre.scrollTop = film.querySelector('.head').offsetTop - 70; } else start(film);
     } else if (last) {
       var t = document.getElementById('t-' + last); last = null;
       if (t) t.focus({ preventScroll: true });
-      if (reel && !calm && window.scrollY < window.innerHeight) reel.play().catch(function () {});
+      if (window.scrollY < window.innerHeight) billboard.resume();
     }
   }
   function close() { history.pushState('', '', location.pathname + location.search); route(); }
   document.getElementById('close').addEventListener('click', close);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && theatre.classList.contains('open') && !document.fullscreenElement) close(); });
-  window.addEventListener('hashchange', function () { route(true); });
+  window.addEventListener('hashchange', function () { route(); });
   window.addEventListener('popstate', function () { if (!location.hash) route(); });
 
   // equations shrink only as far as needed to fit
@@ -114,6 +145,6 @@
   }
   all('details').forEach(function (d) { d.addEventListener('toggle', fit); });
   window.addEventListener('resize', fit);
-  route(false);
+  route();
 })();
 </script></body></html>
