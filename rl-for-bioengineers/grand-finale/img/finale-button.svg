@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en-GB" width="360" height="112" viewBox="0 0 360 112" role="img" aria-label="Open the Grand Finale">
+<style>
+.glow{opacity:.12;animation:breathe 3.6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.glow{animation:none;opacity:.55}}
+</style>
+<defs><filter id="soft" filterUnits="userSpaceOnUse" x="0" y="0" width="360" height="112"><feGaussianBlur stdDeviation="9"/></filter></defs>
+<g class="glow">
+<rect x="35" y="23" width="290" height="66" rx="33" fill="#ffc14d" filter="url(#soft)"/>
+<rect x="36.5" y="24.5" width="287" height="63" rx="31.5" fill="none" stroke="#ffe2a6" stroke-width="2"/>
+</g>
+<rect x="40" y="28" width="280" height="56" rx="28" fill="#ffd27a"/>
+<path d="M63 48 L77 56 L63 64 Z" fill="#1b1000"/>
+<text x="87" y="63" textLength="210" lengthAdjust="spacingAndGlyphs" font-family="Lato, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#1b1000">Open the Grand Finale</text>
+</svg>
